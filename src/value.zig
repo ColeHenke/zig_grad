@@ -48,9 +48,27 @@ pub const Value = struct {
         return out;
     }
 
-    fn mulBackward(out: *Value) void {
-        out._inputs[0].grad += out._inputs[1].data * out.grad;
-        out._inputs[1].grad += out._inputs[0].data * out.grad;
+    fn mulBackward(self: *Value) void {
+        self._inputs[0].grad += self._inputs[1].data * self.grad;
+        self._inputs[1].grad += self._inputs[0].data * self.grad;
+    }
+
+    pub fn tanh(self: *Value) Value {
+        const inputs = try allocator.alloc(*Value, 1);
+        inputs[0] = self;
+
+        const out = Value{
+            .data = (math.exp(2 * self.data) - 1) / (math.exp(2 * self.data) + 1),
+            ._inputs = inputs,
+            ._op = 't',
+            ._backward = tanhBackward
+        };
+
+        return out;
+    }
+
+    fn tanhBackward(self: *Value) void {
+        self.grad = 1 - (self.tanh() * self.tanh());
     }
 
     pub fn backward(self: *Value) void {
