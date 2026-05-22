@@ -5,7 +5,6 @@ const math = std.math;
 pub const Value = struct {
 
     var allocator = std.heap.page_allocator;
-    pub var count: u8 = 0;
 
     data: f32,
     grad: f32 = 0.0,
